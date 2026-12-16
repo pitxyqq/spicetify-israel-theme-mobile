@@ -19,6 +19,8 @@ final class BassListener {
     static final int BARS = 24;
     private static final String TAG = "IsraelCinema";
     private static final long STEP_MS = 20;
+    /** The loudest sound, in millibels below full, that as-played samples are too coarse for. */
+    private static final int FAINT = -3800;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Consumer<BassDetector.Hit> listener;
@@ -69,9 +71,14 @@ final class BassListener {
             int[] sizes = Visualizer.getCaptureSizeRange();
             int size = Math.max(sizes[0], Math.min(1024, sizes[1]));
             visualizer.setCaptureSize(size);
-            // The waveform exactly as played: scaled captures and Android's own loudness readings both
-            // even out the very jumps that make a beat.
+            // The waveform exactly as played keeps the jumps that make a beat. It shrinks with the
+            // phone's volume, though, so at a very low volume the scaled waveform takes over: there a
+            // kick shows as bass crowding out the rest of the sound.
             visualizer.setScalingMode(Visualizer.SCALING_MODE_AS_PLAYED);
+            visualizer.setMeasurementMode(Visualizer.MEASUREMENT_MODE_PEAK_RMS);
+            boolean scaled = false;
+            Visualizer.MeasurementPeakRms loudness = new Visualizer.MeasurementPeakRms();
+            int readings = 0;
             visualizer.setEnabled(true);
             problem = null;
             byte[] wave = new byte[size];
@@ -82,6 +89,14 @@ final class BassListener {
                 if (resetAsked) {
                     resetAsked = false;
                     detector.reset();
+                }
+                if (++readings % 25 == 0 && visualizer.getMeasurementPeakRms(loudness) == Visualizer.SUCCESS) {
+                    boolean faint = loudness.mPeak > -9000 && loudness.mPeak < (scaled ? FAINT + 400 : FAINT);
+                    if (faint != scaled && loudness.mPeak > -9000) {
+                        scaled = faint;
+                        visualizer.setScalingMode(scaled ? Visualizer.SCALING_MODE_NORMALIZED : Visualizer.SCALING_MODE_AS_PLAYED);
+                        spectrum.rescale();
+                    }
                 }
                 if (visualizer.getWaveForm(wave) == Visualizer.SUCCESS) {
                     spectrum.read(wave);

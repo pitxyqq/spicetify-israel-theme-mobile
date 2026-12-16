@@ -10,8 +10,11 @@ final class Spectrum {
     private static final double MID_TOP = 2000;
     /** How slowly the gain comes back up after a loud part: about 20 seconds to double. */
     private static final double GAIN_DECAY = 0.9993;
-    /** Below about one step of 8-bit sound there is only rounding noise. */
-    private static final double NOISE = 0.9 / 128;
+    /**
+     * The quietest tone told from rounding, as a share of full scale. One 8-bit step is 1/128, but a
+     * piece of 1024 samples spreads its rounding noise so thin that a tenth of a step still shows.
+     */
+    private static final double NOISE = 0.1 / 128;
 
     private final int size;
     private final double bin;
@@ -37,19 +40,20 @@ final class Spectrum {
         for (int i = 0; i < size; i++) window[i] = 1 - Math.cos(2 * Math.PI * i / size);
     }
 
+    /** Forgets how loud the music was, when the samples start coming at another scale. */
+    void rescale() {
+        loudest = 0;
+    }
+
     /** Reads unsigned 8-bit samples around 128, as Android's Visualizer gives them. */
     void read(byte[] wave) {
         double mean = 0;
         for (int i = 0; i < size; i++) mean += wave[i] & 255;
         mean /= size;
-        double energy = 0;
         for (int i = 0; i < size; i++) {
-            double sample = ((wave[i] & 255) - mean) / 128;
-            energy += sample * sample;
-            real[i] = sample * window[i];
+            real[i] = ((wave[i] & 255) - mean) / 128 * window[i];
             imaginary[i] = 0;
         }
-        boolean silent = Math.sqrt(energy / size) < NOISE;
         transform();
 
         double low = 0;
@@ -65,7 +69,7 @@ final class Spectrum {
             if (bar < bars.length) peaks[bar] = Math.max(peaks[bar], power[k]);
         }
         loudest = Math.max(loudest * GAIN_DECAY, Math.sqrt(low + middle));
-        double gain = silent || loudest <= 0 ? 0 : 1 / Math.max(NOISE * 2, loudest);
+        double gain = Math.sqrt(low + middle) < NOISE ? 0 : 1 / Math.max(NOISE * 4, loudest);
         bass = level(low, gain);
         mid = level(middle, gain);
         for (int i = 0; i < bars.length; i++) bars[i] = (float) Math.max(level(peaks[i], gain), bars[i] * 0.86);

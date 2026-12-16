@@ -20,6 +20,9 @@ adb logcat -c
 read -r width height < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 
+volume() { adb shell cmd media_session volume --stream 3 --set "$1" > /dev/null; }
+heard() { adb logcat -d | grep -c 'IsraelCinema: hit level'; }
+
 # The film holds the opening titles, the beat, its break at 22 s and the drop at 27 s.
 adb shell "screenrecord --time-limit 40 --bit-rate 8000000 /sdcard/run.mp4" &
 film=$!
@@ -34,10 +37,15 @@ sleep 4; shot 3-hub
 adb shell input swipe $((width / 2)) $((height * 80 / 100)) $((width / 2)) $((height * 35 / 100)) 1200
 sleep 3; shot 4-hub-controls
 adb shell input keyevent KEYCODE_BACK
+middle=$(heard)
+echo "$middle hits at the default volume"
 for palette in gold ivory; do
     adb shell am force-stop "$app"
+    if [ "$palette" = gold ]; then volume 15; else volume 2; fi
     adb shell am start -n "$home" --es palette "$palette"
-    sleep 7; shot "5-$palette"
+    sleep 8; shot "5-$palette"
+    sleep 12
+    echo "$(heard) hits in all after $palette"
 done
 
 adb logcat -d > shots/logcat.txt

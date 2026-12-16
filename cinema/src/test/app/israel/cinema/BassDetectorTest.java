@@ -49,7 +49,7 @@ public final class BassDetectorTest {
     }
 
     /** The whole path from sound: a 55 Hz kick under a melody, as 8-bit captures at a phone volume. */
-    private static void sound(double volume) {
+    private static void sound(double volume, boolean scaled) {
         int size = 1024;
         int rate = 48_000;
         Spectrum spectrum = new Spectrum(size, rate, new float[24]);
@@ -58,20 +58,29 @@ public final class BassDetectorTest {
         double[][] kicks = beat(0, 22_000, 600, 1);
         List<BassDetector.Hit> hits = new ArrayList<>();
         byte[] wave = new byte[size];
+        double[] heard = new double[size];
         for (double at = 100; at < 22_000; at += 18 + noise.nextInt(7)) {
             for (int i = 0; i < size; i++) {
                 double t = at / 1000 + (i - size) / (double) rate;
                 double value = 0.06 * Math.sin(2 * Math.PI * 660 * t) + 0.04 * Math.sin(2 * Math.PI * 1500 * t);
                 double age = t < 0 ? 9 : t % 0.6;
                 value += 0.6 * Math.min(1, age / 0.004) * Math.exp(-age / 0.11) * Math.sin(2 * Math.PI * 55 * age);
-                wave[i] = (byte) (128 + Math.round(value * volume * 127));
+                heard[i] = value * volume;
+            }
+            // Android's scaled capture stretches each block it mixes to its own peak.
+            for (int block = 0; block < size; block += 256) {
+                double peak = 0;
+                for (int i = block; i < block + 256; i++) peak = Math.max(peak, Math.abs(heard[i]));
+                for (int i = block; i < block + 256; i++) {
+                    wave[i] = (byte) (128 + Math.round(heard[i] * 127 / (scaled && peak > 0 ? peak : 1)));
+                }
             }
             spectrum.read(wave);
             BassDetector.Hit hit = detector.push((long) at, spectrum.bass, spectrum.mid);
             if (hit != null) hits.add(hit);
         }
         int found = matched(kicks, hits, 130);
-        check("sound at " + Math.round(volume * 100) + "% volume", found >= kicks.length * 0.9 && hits.size() <= kicks.length * 1.1,
+        check("sound at " + volume * 100 + "% volume" + (scaled ? ", scaled" : ""), found >= kicks.length * 0.9 && hits.size() <= kicks.length * 1.1,
                 found + "/" + kicks.length + " caught, " + hits.size() + " fired");
     }
 
@@ -134,7 +143,8 @@ public final class BassDetectorTest {
         }
         check("one drop after the break", drops == 1 && Math.abs(dropAt - 34_000) < 120, drops + " drop at " + dropAt + " ms");
 
-        for (double volume : new double[] {1, 0.3, 0.08, 0.03}) sound(volume);
+        for (double volume : new double[] {1, 0.3, 0.08, 0.03, 0.02}) sound(volume, false);
+        sound(0.002, true);
 
         if (failures > 0) {
             System.out.println(failures + " failed");
