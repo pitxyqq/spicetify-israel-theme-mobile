@@ -5,23 +5,27 @@ cd "$(dirname "$0")/../build"
 mkdir -p shots
 app=com.spotify.music
 home="$app/.SpotifyMainActivity"
+log=shots/logcat.txt
+# No single step may hang the run.
+adb() { timeout 60 "$(type -P adb)" "$@"; }
 
 # Software rendering can't keep up with a phone's full resolution, and then the sound stutters too.
 adb shell wm size 480x1066
 adb shell wm density 186
-adb shell settings put global hide_error_dialogs 1
 adb shell svc wifi disable
 sleep 60 # let the freshly booted system settle
 
 adb install -r -g harness-patched.apk || exit 1
 adb shell setprop log.tag.IsraelCinema DEBUG
 adb logcat -c
+"$(type -P adb)" logcat > "$log" &
+logger=$!
 
 read -r width height < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 
 volume() { adb shell cmd media_session volume --stream 3 --set "$1" > /dev/null; }
-heard() { adb logcat -d | grep -c 'IsraelCinema: hit level'; }
+heard() { grep -c 'IsraelCinema: hit level' "$log"; }
 
 # The film holds the opening titles, the beat, its break at 22 s and the drop at 27 s.
 adb shell "screenrecord --time-limit 40 --bit-rate 8000000 /sdcard/run.mp4" &
@@ -48,11 +52,12 @@ for palette in gold ivory; do
     echo "$(heard) hits in all after $palette"
 done
 
-adb logcat -d > shots/logcat.txt
-grep -E 'IsraelCinema|AndroidRuntime' shots/logcat.txt | tail -60
-hits=$(grep -c 'IsraelCinema: hit level' shots/logcat.txt)
-drops=$(grep -c 'IsraelCinema: hit level.*drop' shots/logcat.txt)
+kill $logger
+grep -E 'IsraelCinema|AndroidRuntime' "$log" | tail -60
+hits=$(grep -c 'IsraelCinema: hit level' "$log")
+drops=$(grep -c 'IsraelCinema: hit level.*drop' "$log")
 echo "$hits hits heard, $drops drops"
-if grep -q 'FATAL EXCEPTION' shots/logcat.txt; then echo "The app crashed"; exit 1; fi
-if grep -qE 'W IsraelCinema' shots/logcat.txt; then echo "Israel Cinema logged a problem"; exit 1; fi
+if grep -A3 'FATAL EXCEPTION' "$log" | grep -q "$app"; then echo "The app crashed"; exit 1; fi
+if grep -q "ANR in $app" "$log"; then echo "The app stopped responding"; exit 1; fi
+if grep -qE 'W IsraelCinema' "$log"; then echo "Israel Cinema logged a problem"; exit 1; fi
 if [ "$hits" -lt 20 ]; then echo "Too few hits"; exit 1; fi
