@@ -41,6 +41,7 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
     private Palette palette;
     private FxView view;
     private Stage stage;
+    private Stage edges;
     private Director director;
     private BassListener bass;
     private NowPlaying song;
@@ -102,13 +103,13 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
         if (main != null && new File(activity.getFilesDir(), THEME_IMAGE).exists()) {
             stage = new Stage(main, palette, settings, true);
             main.setBackground(stage);
-            Stage around = new Stage(content, palette, settings, false);
-            activity.getWindow().setBackgroundDrawable(around);
+            edges = new Stage(content, palette, settings, false);
+            activity.getWindow().setBackgroundDrawable(edges);
             content.setBackground(null);
         }
 
         view = new FxView(activity, palette, settings, player);
-        director = new Director(settings, view, stage, main, player);
+        director = new Director(settings, view, stage, edges, main, player);
         view.attach(director);
         // Above Spotify's own raised views, without a shadow of its own.
         view.setOutlineProvider(null);
@@ -170,6 +171,7 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
                     Bitmap soft = Stage.soften(art);
                     activity.runOnUiThread(() -> {
                         stage.setArtwork(soft);
+                        edges.setArtwork(soft);
                         director.wake();
                     });
                 } catch (RuntimeException | OutOfMemoryError e) {

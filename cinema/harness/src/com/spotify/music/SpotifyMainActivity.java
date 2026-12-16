@@ -48,6 +48,9 @@ public class SpotifyMainActivity extends Activity {
         FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60), Gravity.BOTTOM);
         bottom.setMargins(dp(8), 0, dp(8), dp(84));
         root.addView(player, bottom);
+        getWindow().setDecorFitsSystemWindows(false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         setContentView(root);
     }
 

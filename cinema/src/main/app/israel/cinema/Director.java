@@ -30,6 +30,7 @@ final class Director implements Choreographer.FrameCallback {
     private final Map<String, Track> tracks = new HashMap<>();
     private final float density;
     private final Stage stage;
+    private final Stage edges;
     private final FxView view;
     private final View camera;
     private final View player;
@@ -47,11 +48,12 @@ final class Director implements Choreographer.FrameCallback {
     private long lastCinema;
     private long lastFlash;
 
-    /** {@code stage}, {@code camera} and {@code player} may be null, on screens without them. */
-    Director(Settings settings, FxView view, Stage stage, View camera, View player) {
+    /** {@code stage} with its {@code edges}, {@code camera} and {@code player} may be null, on screens without them. */
+    Director(Settings settings, FxView view, Stage stage, Stage edges, View camera, View player) {
         this.settings = settings;
         this.view = view;
         this.stage = stage;
+        this.edges = edges;
         this.camera = camera;
         this.player = player;
         density = view.getResources().getDisplayMetrics().density;
@@ -144,6 +146,7 @@ final class Director implements Choreographer.FrameCallback {
             float rest = settings.starOpacity;
             stage.setStar(angle, star == null ? rest : star.value(0, now, rest), star == null ? 1 : star.value(1, now, 1));
             stage.invalidateSelf();
+            if (edges.fading()) edges.invalidateSelf();
         }
         applyViews(now);
         view.invalidate();

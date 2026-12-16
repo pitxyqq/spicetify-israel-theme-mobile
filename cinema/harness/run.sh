@@ -6,6 +6,13 @@ mkdir -p shots
 app=com.spotify.music
 home="$app/.SpotifyMainActivity"
 
+# Software rendering can't keep up with a phone's full resolution, and then the sound stutters too.
+adb shell wm size 480x1066
+adb shell wm density 186
+adb shell settings put global hide_error_dialogs 1
+adb shell svc wifi disable
+sleep 60 # let the freshly booted system settle
+
 adb install -r -g harness-patched.apk || exit 1
 adb shell setprop log.tag.IsraelCinema DEBUG
 adb logcat -c

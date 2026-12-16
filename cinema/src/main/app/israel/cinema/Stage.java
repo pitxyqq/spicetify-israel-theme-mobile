@@ -27,7 +27,7 @@ final class Stage extends Drawable {
     private final Palette palette;
     private final Settings settings;
     private final View host;
-    private final boolean animated;
+    private final boolean withStar;
     private final int[] location = new int[2];
     private final Paint fill = new Paint();
     private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
@@ -48,12 +48,12 @@ final class Stage extends Drawable {
     private float starOpacity;
     private float starScale = 1;
 
-    /** {@code animated}: whether this copy carries the star and artwork, or just the light around them. */
-    Stage(View host, Palette palette, Settings settings, boolean animated) {
+    /** {@code withStar}: false for the copy behind the edges, which only continues the light. */
+    Stage(View host, Palette palette, Settings settings, boolean withStar) {
         this.host = host;
         this.palette = palette;
         this.settings = settings;
-        this.animated = animated;
+        this.withStar = withStar;
         starOpacity = settings.starOpacity;
         ColorMatrix saturation = new ColorMatrix();
         saturation.setSaturation(1.25f);
@@ -112,13 +112,9 @@ final class Stage extends Drawable {
         canvas.drawColor(palette.ink);
         paint(canvas, top);
         paint(canvas, bottom);
-        if (animated) {
-            if (settings.ambient) drawArtwork(canvas);
-            paint(canvas, tint);
-            if (settings.star) drawStar(canvas);
-        } else {
-            paint(canvas, tint);
-        }
+        if (settings.ambient) drawArtwork(canvas);
+        paint(canvas, tint);
+        if (withStar && settings.star) drawStar(canvas);
         canvas.restore();
     }
 
@@ -129,7 +125,8 @@ final class Stage extends Drawable {
 
     private void drawArtwork(Canvas canvas) {
         float in = Math.min(1, (SystemClock.uptimeMillis() - artworkAt) / (float) CROSSFADE_MS);
-        float peak = settings.hardHit ? 0.62f : 0.55f;
+        // Lower than on desktop, where opaque panels cover most of it: here it would drown the palette.
+        float peak = settings.hardHit ? 0.42f : 0.36f;
         if (in >= 1) previous = null;
         if (previous != null) cover(canvas, previous, peak * (1 - in));
         if (artwork != null) cover(canvas, artwork, peak * in);
