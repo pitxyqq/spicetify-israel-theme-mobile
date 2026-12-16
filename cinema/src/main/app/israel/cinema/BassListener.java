@@ -76,6 +76,7 @@ final class BassListener {
             problem = null;
             byte[] wave = new byte[size];
             Spectrum spectrum = new Spectrum(size, visualizer.getSamplingRate() / 1000.0, bars);
+            StringBuilder trace = Log.isLoggable(TAG, Log.DEBUG) ? new StringBuilder() : null;
             while (thread == self) {
                 long started = SystemClock.uptimeMillis();
                 if (resetAsked) {
@@ -85,6 +86,7 @@ final class BassListener {
                 if (visualizer.getWaveForm(wave) == Visualizer.SUCCESS) {
                     spectrum.read(wave);
                     BassDetector.Hit hit = detector.push(started, spectrum.bass, spectrum.mid);
+                    if (trace != null) trace(trace, started, spectrum.bass);
                     if (hit != null) main.post(() -> listener.accept(hit));
                 }
                 long left = STEP_MS - (SystemClock.uptimeMillis() - started);
@@ -100,5 +102,13 @@ final class BassListener {
             if (visualizer != null) visualizer.release();
             Arrays.fill(bars, 0);
         }
+    }
+
+    /** For debugging: the levels heard, as "milliseconds:percent", a line for every 50 readings. */
+    private static void trace(StringBuilder trace, long time, double bass) {
+        trace.append(time % 100_000).append(':').append(Math.round(bass * 100)).append(' ');
+        if (trace.length() < 450) return;
+        Log.d(TAG, "levels " + trace);
+        trace.setLength(0);
     }
 }
