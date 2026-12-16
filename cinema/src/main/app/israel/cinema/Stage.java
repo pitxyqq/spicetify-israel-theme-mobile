@@ -56,7 +56,7 @@ final class Stage extends Drawable {
         this.withStar = withStar;
         starOpacity = settings.starOpacity;
         ColorMatrix saturation = new ColorMatrix();
-        saturation.setSaturation(1.25f);
+        saturation.setSaturation(1.1f);
         art.setColorFilter(new ColorMatrixColorFilter(saturation));
     }
 
@@ -126,7 +126,7 @@ final class Stage extends Drawable {
     private void drawArtwork(Canvas canvas) {
         float in = Math.min(1, (SystemClock.uptimeMillis() - artworkAt) / (float) CROSSFADE_MS);
         // Lower than on desktop, where opaque panels cover most of it: here it would drown the palette.
-        float peak = settings.hardHit ? 0.42f : 0.36f;
+        float peak = settings.hardHit ? 0.32f : 0.28f;
         if (in >= 1) previous = null;
         if (previous != null) cover(canvas, previous, peak * (1 - in));
         if (artwork != null) cover(canvas, artwork, peak * in);

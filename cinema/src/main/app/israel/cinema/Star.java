@@ -19,8 +19,9 @@ final class Star {
         Path path = new Path();
         for (int sign = -1; sign <= 1; sign += 2) {
             path.moveTo(0, 80 * sign * scale);
-            path.lineTo(HALF * scale, -40 * sign * scale);
-            path.lineTo(-HALF * scale, -40 * sign * scale);
+            // Both triangles wind the same way, so a filled star has no hole where they cross.
+            path.lineTo(HALF * sign * scale, -40 * sign * scale);
+            path.lineTo(-HALF * sign * scale, -40 * sign * scale);
             path.close();
         }
         return path;

@@ -157,6 +157,10 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         image = wallpaper(p)
         image.save(out / "background.jpg", quality=92, subsampling=0, optimize=True)
+        # The Marketplace's card: a square around the star.
+        middle = int(H * .47)
+        card = image.crop((0, middle - W // 2, W, middle + W // 2)).resize((900, 900), Image.LANCZOS)
+        card.save(out / "preview.jpg", quality=88, optimize=True)
         rows = "\n".join(f"{k.replace('_', '-'):<18} = {v}" for k, v in p["ini"].items())
         (out / "color.ini").write_text(f"[{p['name']}]\n{rows}\n", encoding="utf-8", newline="\n")
         (out / "user.css").write_text(CSS.format(name=p["name"]), encoding="utf-8", newline="\n")
