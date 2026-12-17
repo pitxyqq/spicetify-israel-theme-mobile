@@ -91,7 +91,17 @@ final class Stage extends Drawable {
         tint = new LinearGradient(0, 0, 0, h,
                 new int[] {Palette.alpha(palette.ink, 0.30f), Palette.alpha(palette.ink, 0.45f), Palette.alpha(palette.ink, 0.8f)},
                 new float[] {0, 0.55f, 1}, Shader.TileMode.CLAMP);
-        star = null;
+        if (!withStar) return;
+        // Until the new one is ready the old star, if any, is scaled to fit.
+        int size = Math.min(starSize(), 1200);
+        Star.paint(host, () -> Star.backdrop(size, palette), painted -> {
+            star = painted;
+            invalidateSelf();
+        });
+    }
+
+    private int starSize() {
+        return Math.round(Math.min(width, height) * 1.04f);
     }
 
     private Shader light(float x, float y, float rx, float ry, int color) {
@@ -140,9 +150,8 @@ final class Stage extends Drawable {
     }
 
     private void drawStar(Canvas canvas) {
-        int size = Math.round(Math.min(width, height) * 1.04f);
-        if (star == null) star = Star.backdrop(Math.min(size, 1200), palette);
-        float scale = size * settings.starSize * starScale / star.getWidth();
+        if (star == null) return;
+        float scale = starSize() * settings.starSize * starScale / star.getWidth();
         matrix.setTranslate(-star.getWidth() / 2f, -star.getHeight() / 2f);
         matrix.postRotate(angle);
         matrix.postScale(scale, scale);

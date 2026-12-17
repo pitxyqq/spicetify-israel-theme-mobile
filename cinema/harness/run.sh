@@ -13,6 +13,8 @@ adb() { timeout 60 "$(type -P adb)" "$@"; }
 adb shell wm size 480x1066
 adb shell wm density 186
 adb shell svc wifi disable
+# The emulator's own slow system apps would cover the screenshots; the log still tells what froze.
+adb shell settings put global hide_error_dialogs 1
 sleep 60 # let the freshly booted system settle
 
 adb install -r -g harness-patched.apk || exit 1
@@ -52,12 +54,14 @@ for palette in gold ivory; do
     echo "$(heard) hits in all after $palette"
 done
 
-adb get-state || echo "The emulator is gone"
+alive=yes
+adb get-state || alive=
 kill $logger 2> /dev/null
 grep -E 'IsraelCinema|AndroidRuntime' "$log" | tail -60
 hits=$(grep -c 'IsraelCinema: hit level' "$log")
 drops=$(grep -c 'IsraelCinema: hit level.*drop' "$log")
 echo "$hits hits heard, $drops drops"
+if [ -z "$alive" ]; then echo "The emulator is gone"; exit 1; fi
 if grep -A3 'FATAL EXCEPTION' "$log" | grep -q "$app"; then echo "The app crashed"; exit 1; fi
 if grep -q "ANR in $app" "$log"; then echo "The app stopped responding"; exit 1; fi
 if grep -qE 'W IsraelCinema' "$log"; then echo "Israel Cinema logged a problem"; exit 1; fi

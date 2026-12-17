@@ -109,7 +109,9 @@ final class FxView extends View {
                 Palette.alpha(bright, .18f), Palette.alpha(bright, 0)}, new float[] {0, .4f, .5f, .6f, 1}, Shader.TileMode.CLAMP);
         stripes = new LinearGradient(0, 0, w, 0, new int[] {Palette.alpha(accent, 0), accent, palette.hi, accent,
                 Palette.alpha(accent, 0)}, new float[] {0, .2f, .5f, .8f, 1}, Shader.TileMode.CLAMP);
-        rings = null;
+        int size = Math.max(64, Math.round(Math.min(w, h) * .66f));
+        Star.paint(this, () -> new Bitmap[] {Star.ring(size, palette.bright, accent), Star.ring(size, palette.hi, accent)},
+                painted -> rings = painted);
     }
 
     private void place(Shader shader, float x, float y, float rx, float ry) {
@@ -209,13 +211,9 @@ final class FxView extends View {
     }
 
     private void drawRing(Canvas canvas, Track track, int index, long now, int w, int h) {
-        if (track == null) return;
+        if (track == null || rings == null) return;
         float alpha = track.value(0, now, 0);
         if (alpha <= 0) return;
-        if (rings == null) {
-            int size = Math.max(64, Math.round(Math.min(w, h) * .66f));
-            rings = new Bitmap[] {Star.ring(size, palette.bright, palette.accent), Star.ring(size, palette.hi, palette.accent)};
-        }
         Bitmap ring = rings[index];
         float scale = track.value(1, now, 1);
         matrix.setTranslate(-ring.getWidth() / 2f, -ring.getHeight() / 2f);

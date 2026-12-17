@@ -8,12 +8,37 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
+import android.util.Log;
+import android.view.View;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** The Star of David, on the desktop theme's grid of -100 to 100. */
 final class Star {
     private static final float HALF = 69.3f;
 
+    /** The glows are blurred in software, which is too slow for the thread that draws the screen. */
+    private static final Executor PAINTER = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "israel-cinema-star");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private Star() {}
+
+    /** Paints in the background, then hands the result over on the screen's thread. */
+    static <T> void paint(View host, Supplier<T> painting, Consumer<T> done) {
+        PAINTER.execute(() -> {
+            try {
+                T painted = painting.get();
+                host.post(() -> done.accept(painted));
+            } catch (RuntimeException | OutOfMemoryError e) {
+                Log.w("IsraelCinema", "The star could not be painted", e);
+            }
+        });
+    }
 
     static Path path(float scale) {
         Path path = new Path();
@@ -36,7 +61,7 @@ final class Star {
         return paint;
     }
 
-    /** The big turning star with its glow and orbit rings, drawn once so that turning it is cheap. */
+    /** The big turning star with its glow and orbit rings, painted once so that turning it is cheap. */
     static Bitmap backdrop(int size, Palette palette) {
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
