@@ -20,7 +20,7 @@ keytool -genkeypair -keystore "$out/test.jks" -storepass harness -alias test -ke
 "$tools/apksigner" sign --ks "$out/test.jks" --ks-pass pass:harness --out "$out/harness.apk" "$out/aligned.apk"
 
 java -jar "$MORPHE_JAR" patch -p ../dist/israel-cinema-*.mpp -e "Israel Cinema" --force \
-    -t "$out/tmp" -o "$PWD/../build/harness-patched.apk" "$out/harness.apk" | tee "$out/patch.log"
+    -t "$out/tmp" -o "$PWD/../build/harness-patched.apk" "$out/harness.apk" 2>&1 | tee "$out/patch.log"
 grep -q 'Israel Cinema' "$out/patch.log"
 if grep -E "keeps Spotify's colors|wasn't found" "$out/patch.log"; then exit 1; fi
 [ "$(grep -c 'Israel Cinema hook:' "$out/patch.log")" -eq 7 ]
