@@ -38,7 +38,7 @@ sleep 8; shot 1-home
 wait $film
 adb pull /sdcard/run.mp4 shots/run.mp4
 ffmpeg -v error -i shots/run.mp4 -vf "fps=5,scale=180:-1,tile=20x10" -frames:v 1 shots/film.png
-adb shell input tap $((width - 12)) $((height * 45 / 100))
+adb shell input tap $((width - 12)) $((height * 425 / 1000))
 sleep 4; shot 3-hub
 adb shell input swipe $((width / 2)) $((height * 80 / 100)) $((width / 2)) $((height * 35 / 100)) 1200
 sleep 3; shot 4-hub-controls
@@ -46,10 +46,11 @@ adb shell input keyevent KEYCODE_BACK
 middle=$(heard)
 echo "$middle hits at the default volume"
 # Pick gold in the Hub, as a person would: it restarts the app.
-adb shell input tap $((width - 12)) $((height * 45 / 100))
+adb shell input tap $((width - 12)) $((height * 425 / 1000))
 sleep 4
 adb shell input tap $((width / 2)) $((height * 82 / 100))
 sleep 12; shot 6-picked
+picked=$(grep -c 'IsraelCinema: Colors: gold' "$log")
 for palette in gold ivory front; do
     adb shell am force-stop "$app"
     if [ "$palette" = front ]; then choice="--es prepare blue --ez behind false"; else choice="--es prepare $palette"; fi
@@ -79,5 +80,5 @@ colours 'page=01040a18 default=01040a18 gray=01040a18 view=01040a18 card=400e1d3
 colours 'page=01110c03 .* accent=ffe8b923'
 colours 'page=01100f0d .* accent=ffe6dcc4'
 colours 'page=ff040a18 .* card=ff0e1d3d .* icon=ff040a18 scrim=0.6'
-if [ "$(grep -c 'IsraelCinema: Colors: gold' "$log")" -lt 2 ]; then echo "Picking gold in the Hub did nothing"; exit 1; fi
+if [ "$picked" -ne 1 ]; then echo "Picking gold in the Hub did nothing"; exit 1; fi
 if [ "$hits" -lt 20 ]; then echo "Too few hits"; exit 1; fi

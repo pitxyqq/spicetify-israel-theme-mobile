@@ -1,44 +1,22 @@
 # Israel Mobile
 
-The [Israel Custom](https://github.com/pitxyqq/spicetify-israel-theme) theme for **Spotify on Android**.
+The [Israel Custom](https://github.com/pitxyqq/spicetify-israel-theme) theme for **Spotify on Android**, as one
+patch for [Morphe](https://morphe.software). It doesn't need Spicetify.
 
 ![Flag Blue, Jerusalem Gold, Desert Ivory and the Israel Hub](docs/palettes.jpg)
 
 ![Opening titles, two bass hits, a drop's light sweep and its cinema bars](docs/effects.jpg)
 
-*Pictures from the stand-in app this repo is tested with, not from Spotify itself. Israel Cinema has passed
-its tests on Android 11 and 14 emulators, but hasn't been tried in the real Spotify app yet.*
+*Pictures from the stand-in app this repo is tested with, not from Spotify itself.*
 
-## Why the desktop theme only changed the colours
+- A **Star of David turning behind Spotify's pages**, with the playing artwork glowing around it
+- Spotify in **Flag Blue, Jerusalem Gold or Desert Ivory**
+- **Flares, shockwaves, light sweeps and cinema bars** that follow the bass
+- The **Israel Hub**: playback, a visualizer, the colours, and a switch or slider for every effect
 
-Spicetify for Android reads two things from a theme: the colours in `color.ini`, and **one background
-image** named in `user.css`. It ignores the rest of the CSS and all JavaScript. The desktop theme draws
-its star, backdrop and effects in JavaScript, so on a phone only the colours came through.
+## Install
 
-This repo has two parts that make up for that. The first works on its own.
-
-| | What you get | What you need |
-| --- | --- | --- |
-| **1. Themes** | The colours and a glowing Star of David behind every page | The Spicetify patches you already have |
-| **2. Israel Cinema** | The star **turns**, the playing artwork glows behind it, and the effects follow the bass | Patching Spotify once more in Morphe |
-
-## 1. The themes
-
-In Spotify, open **Settings and privacy > Spicetify > Spicetify Marketplace**, tap **Refresh** and search
-for **Israel Mobile**. Pick one and restart Spotify when it asks:
-
-- **Flag Blue**
-- **Jerusalem Gold**
-- **Desert Ivory**
-
-Leave **Blur background image** off in **Appearance**, or the star blurs too.
-
-Pasting `color.ini` by hand gives you the colours without the star. Use the Marketplace.
-
-## 2. Israel Cinema
-
-A patch for [Morphe](https://morphe.software), applied together with the Spicetify patches. It needs
-Spotify **9.2.4.2644** (ARM64), the version the Spicetify patches use, and Android 11 or later.
+You need Spotify **9.2.4.2644** (ARM64) and Android 11 or later.
 
 1. On your phone, open
    [**Add to Morphe**](https://morphe.software/add-source?github=pitxyqq/spicetify-israel-theme-mobile/tree/main)
@@ -48,17 +26,16 @@ Spotify **9.2.4.2644** (ARM64), the version the Spicetify patches use, and Andro
    https://raw.githubusercontent.com/pitxyqq/spicetify-israel-theme-mobile/main/patches-bundle.json
    ```
 
-2. In Morphe, turn on **Expert mode** under **Settings > Advanced**, so that you can choose patches.
-3. Select **Spotify** and your original Spotify APK, as you did for Spicetify.
-4. Check that both **Theme colors** (Spicetify) and **Israel Cinema** are selected, then patch and install.
-   Use the same Morphe signing key as before, or Android will ask you to uninstall Spotify first, which
-   deletes your downloads.
-5. Apply an Israel Mobile theme as in part 1. The star only turns behind a theme with a background image.
+2. Select **Spotify** and your original Spotify APK. Check that **Israel Cinema** is selected, then patch
+   and install. Use the same Morphe signing key as before, or Android will ask you to uninstall Spotify
+   first, which deletes your downloads.
 
-### The Israel Hub
+To update, let Morphe update the source, then patch the original APK again.
 
-Tap the **star on the right edge** of the screen. Drag it up or down to move it. The Hub has playback
-controls, a visualizer, effect previews, and switches and sliders for everything below.
+## The Israel Hub
+
+Tap the **star on the right edge** of the screen. Drag it up or down to move it. Picking a colour restarts
+Spotify.
 
 ### Bass sync asks for the microphone permission
 
@@ -67,11 +44,33 @@ output only, in [BassListener.java](cinema/src/main/app/israel/cinema/BassListen
 the microphone, records or sends anything. Say no, and everything else still works: the star keeps
 turning, and each new song still gets a light sweep.
 
+### Flashing light
+
+The effects include flashes. Turn off **Cinematic Mode** in the Hub if flashing light affects you.
+
+## If something doesn't work
+
+- **A page hides the star, or text is hard to read:** turn off **Star behind the pages** in the Hub. The pages
+  turn solid and the star floats in front of them.
+- **The star doesn't turn:** check that **Star spin** is on in the Hub, and that animations are on in Android's
+  accessibility settings.
+- **No bass effects:** open the Hub. The line under the play button says why.
+- **Some screens keep Spotify's colours:** those have their colours written into Spotify's code.
+
+## With Spicetify
+
+You can patch **Israel Cinema** together with the [Spicetify patches](https://github.com/spicetify/morphe-patches).
+If their **Theme colors** patch is selected too, it sets the colours and this one adds the star and effects.
+
+Without this patch, Spicetify for Android can only show a theme's colours and one still background image: it
+ignores the rest of a theme's CSS and all JavaScript, which is where the desktop theme draws its star. For that
+there are three themes with a still star in the Spicetify Marketplace. Search for **Israel Mobile**.
+
 ## What carried over from desktop
 
 | Desktop | Here |
 | --- | --- |
-| Turning Star of David, artwork backdrop, flag stripes | Yes |
+| Turning Star of David, artwork backdrop, flag stripes, colours | Yes |
 | Flares, shockwaves, flashes, letterbox drops, camera punch, film grain | Yes |
 | Biggest only / every kick, hit strength, cinema intensity | Yes |
 | Opening titles, Hub, visualizer, Hebrew greeting | Yes, the greeting is in the Hub |
@@ -79,22 +78,15 @@ turning, and each new song still gets a light sweep.
 | Star play button | In the Hub, not in Spotify's own player |
 | Command tabs, glass panels, poster cards, page layouts, fonts | No. They are CSS, which Android's Spotify doesn't have |
 
-The effects include flashes. Turn off **Cinematic Mode** in the Hub if flashing light affects you.
-
-## If something doesn't work
-
-- **No star at all:** choose the theme from the Marketplace again, not through *Paste a Spicetify theme*.
-- **The star doesn't turn:** check that **Israel Cinema** was selected when you patched, that **Star spin**
-  is on in the Hub, and that animations are on in Android's accessibility settings.
-- **No bass effects:** open the Hub. The line under the play button says why.
-
 ## Building it
 
 `themes/` is made by `python tools/make_wallpapers.py`. The patch is built by
 [`cinema/build.sh`](cinema/build.sh). GitHub Actions builds it, applies it to a stand-in app with
 Spotify's names but none of its code, and runs that on Android emulators.
 
-## License
+## License and credits
 
-[GPL-3.0](LICENSE), as the Morphe patcher that the patch is built on. Not affiliated with Spotify,
-Spicetify or Morphe.
+[GPL-3.0](LICENSE). The code that lays colours over Spotify's, in [`app.israel.theme`](cinema/src/main/app/israel/theme)
+and [ComposeColors.kt](cinema/src/patch/ComposeColors.kt), comes from
+[Spicetify for Android](https://github.com/spicetify/morphe-patches); its notice is in [NOTICE](cinema/NOTICE).
+Not affiliated with Spotify, Spicetify or Morphe.
