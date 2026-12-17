@@ -63,7 +63,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, gpu: swiftshader_indirect }
+          # Not tested: API 34 with swiftshader_indirect. There the emulator itself dies at the first
+          # big hit ("Failed to find ColorBuffer"), while the app logs no error.
           - { api: 34, gpu: swangle_indirect }
           - { api: 30, gpu: swiftshader_indirect }
     steps:
