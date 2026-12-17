@@ -45,12 +45,20 @@ sleep 3; shot 4-hub-controls
 adb shell input keyevent KEYCODE_BACK
 middle=$(heard)
 echo "$middle hits at the default volume"
-# Pick gold in the Hub, as a person would: it restarts the app.
-adb shell input tap $((width - 12)) $((height * 425 / 1000))
-sleep 4
-adb shell input tap $((width / 2)) $((height * 82 / 100))
-sleep 12; shot 6-picked
-picked=$(grep -c 'IsraelCinema: Colors: gold' "$log")
+# Pick gold in the Hub, as a person would: it restarts the app. A slow emulator can lose a tap, so try twice.
+picked=0
+for try in 1 2; do
+    sleep 4 # the Hub closes
+    adb shell input tap $((width - 12)) $((height * 425 / 1000))
+    sleep 6
+    adb shell input tap $((width / 2)) $((height * 82 / 100))
+    sleep 12
+    picked=$(grep -c 'IsraelCinema: Colors: gold' "$log")
+    [ "$picked" -gt 0 ] && break
+    echo "Picking gold took another try"
+    adb shell input keyevent KEYCODE_BACK
+done
+shot 6-picked
 for palette in gold ivory front; do
     adb shell am force-stop "$app"
     if [ "$palette" = front ]; then choice="--es prepare blue --ez behind false"; else choice="--es prepare $palette"; fi
