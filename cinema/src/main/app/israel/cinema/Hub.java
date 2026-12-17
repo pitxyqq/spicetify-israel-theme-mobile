@@ -24,6 +24,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import app.israel.theme.Theme;
+import app.israel.theme.ThemeEngine;
 import java.util.Calendar;
 import java.util.function.Consumer;
 
@@ -33,6 +35,8 @@ final class Hub {
     interface Actions {
         void settingsChanged();
         void askForBass();
+        /** Restarts Spotify in these colours, with the star behind or in front of its pages. */
+        void chooseTheme(Theme theme, boolean behind);
         void previewLadder();
         void previewDrop();
     }
@@ -189,6 +193,19 @@ final class Hub {
         tries.addView(button("Preview drop", () -> { close(); actions.previewDrop(); }), grow(dp(10)));
         column.addView(tries, top(6));
 
+        if (ThemeEngine.active()) {
+            section(column, "COLOURS");
+            LinearLayout themes = row();
+            Theme current = ThemeEngine.theme(activity);
+            for (Theme theme : Theme.values()) {
+                themes.addView(swatch(theme, theme == current), grow(theme.ordinal() == 0 ? 0 : dp(8)));
+            }
+            column.addView(themes, top(10));
+            TextView hint = text("Spotify restarts to change its colours.", 12, palette.muted, false);
+            hint.setGravity(Gravity.CENTER);
+            column.addView(hint, top(8));
+        }
+
         section(column, "CINEMA");
         toggle(column, "Cinematic Mode", "Flares, shockwaves, letterbox drops", settings.hardHit, on -> settings.hardHit = on);
         toggle(column, "Bass sync", "Effects follow the beat", settings.bass, on -> {
@@ -206,6 +223,10 @@ final class Hub {
 
         section(column, "STAGE");
         toggle(column, "Star of David", null, settings.star, on -> settings.star = on);
+        if (ThemeEngine.canSeeThrough()) {
+            toggle(column, "Star behind the pages", "Off: it floats in front. Spotify restarts", ThemeEngine.seeThrough(),
+                    on -> actions.chooseTheme(ThemeEngine.theme(activity), on));
+        }
         toggle(column, "Star spin", null, settings.spin, on -> settings.spin = on);
         toggle(column, "Artwork backdrop", null, settings.ambient, on -> settings.ambient = on);
         toggle(column, "Opening titles", null, settings.intro, on -> settings.intro = on);
@@ -213,9 +234,8 @@ final class Hub {
         slider(column, "Star size", .5f, 1.5f, settings.starSize, Hub::percent, value -> settings.starSize = value);
         slider(column, "Spin time", 10, 120, settings.spinTime, value -> Math.round(value) + " s", value -> settings.spinTime = value);
 
-        TextView note = text("Colours follow your Spicetify theme. Switch between Flag Blue, Jerusalem Gold and Desert Ivory in "
-                + "Settings > Spicetify > Spicetify Marketplace.", 12, palette.muted, false);
-        column.addView(note, top(18));
+        if (!ThemeEngine.active()) column.addView(text("Colours follow your Spicetify theme. Switch between Flag Blue, Jerusalem Gold and Desert Ivory in "
+                + "Settings > Spicetify > Spicetify Marketplace.", 12, palette.muted, false), top(18));
         column.addView(button("Reset the Hub", () -> {
             settings.reset();
             actions.settingsChanged();
@@ -291,6 +311,26 @@ final class Hub {
         view.setBackground(new RippleDrawable(ColorStateList.valueOf(Palette.alpha(palette.accent, .4f)),
                 panel(Palette.alpha(palette.accent, .14f), 24, true), null));
         view.setOnClickListener(pressed -> action.run());
+        return view;
+    }
+
+    /** A palette to pick, in its own colours. */
+    private TextView swatch(Theme theme, boolean current) {
+        Palette own = Palette.of(theme.roles);
+        TextView view = text(theme.shortName, 15, current ? own.ink : own.bright, true);
+        view.setGravity(Gravity.CENTER);
+        view.setMinHeight(dp(48));
+        view.setContentDescription(theme.label);
+        view.setSelected(current);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(current ? own.accent : own.surface);
+        panel.setCornerRadius(dp(14));
+        panel.setStroke(dp(1.5f), own.accent);
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(Palette.alpha(own.accent, .4f)), panel, null));
+        if (!current) {
+            view.setOnClickListener(pressed ->
+                    actions.chooseTheme(theme, ThemeEngine.seeThrough() || !ThemeEngine.canSeeThrough()));
+        }
         return view;
     }
 

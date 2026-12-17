@@ -124,7 +124,7 @@ final class Director implements Choreographer.FrameCallback {
     private void idleTick() {
         if (!running) return;
         if (!framePosted) advance();
-        boolean turning = stage != null && settings.star && settings.spin && ValueAnimator.areAnimatorsEnabled();
+        boolean turning = (stage != null || view.withStar()) && settings.star && settings.spin && ValueAnimator.areAnimatorsEnabled();
         boolean fading = stage != null && stage.fading();
         if (fading || turning && playing) {
             handler.postDelayed(idle, 33);
@@ -138,13 +138,16 @@ final class Director implements Choreographer.FrameCallback {
         float elapsed = Math.min(200, now - lastFrame);
         lastFrame = now;
         tracks.values().removeIf(track -> track.done(now));
+        if (settings.spin && ValueAnimator.areAnimatorsEnabled()) {
+            angle = (angle + elapsed / (settings.spinTime * 1000) * 360 * (playing ? 1 : 0.2f)) % 360;
+        }
+        Track star = tracks.get("star");
+        float rest = settings.starOpacity;
+        float opacity = star == null ? rest : star.value(0, now, rest);
+        float scale = star == null ? 1 : star.value(1, now, 1);
+        view.setStar(angle, opacity, scale);
         if (stage != null) {
-            if (settings.spin && ValueAnimator.areAnimatorsEnabled()) {
-                angle = (angle + elapsed / (settings.spinTime * 1000) * 360 * (playing ? 1 : 0.2f)) % 360;
-            }
-            Track star = tracks.get("star");
-            float rest = settings.starOpacity;
-            stage.setStar(angle, star == null ? rest : star.value(0, now, rest), star == null ? 1 : star.value(1, now, 1));
+            stage.setStar(angle, opacity, scale);
             stage.invalidateSelf();
             if (edges.fading()) edges.invalidateSelf();
         }

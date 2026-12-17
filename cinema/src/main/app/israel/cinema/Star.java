@@ -5,6 +5,7 @@ import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
@@ -81,6 +82,20 @@ final class Star {
         dashes.setPathEffect(new DashPathEffect(new float[] {2 * s, 6 * s}, 0));
         canvas.drawCircle(0, 0, 99 * s, dashes);
         return bitmap;
+    }
+
+    /** Draws the big star, turned and breathing, where it stands on a screen of this size. */
+    static void draw(Canvas canvas, Bitmap star, Matrix matrix, Paint paint, float width, float height, float size, float angle) {
+        float scale = backdropSize(width, height) * size / star.getWidth();
+        matrix.setTranslate(-star.getWidth() / 2f, -star.getHeight() / 2f);
+        matrix.postRotate(angle);
+        matrix.postScale(scale, scale);
+        matrix.postTranslate(width / 2f, height * 0.47f);
+        canvas.drawBitmap(star, matrix, paint);
+    }
+
+    static int backdropSize(float width, float height) {
+        return Math.round(Math.min(width, height) * 1.04f);
     }
 
     /** The shockwave: a thin star with a glow around it. */

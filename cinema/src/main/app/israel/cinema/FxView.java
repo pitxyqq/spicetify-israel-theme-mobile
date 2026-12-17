@@ -28,6 +28,7 @@ final class FxView extends View {
     private final Palette palette;
     private final Settings settings;
     private final View player;
+    private final boolean withStar;
     private final float density;
     private final Paint light = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint shade = new Paint();
@@ -52,12 +53,18 @@ final class FxView extends View {
     private Shader stripes;
     private final Shader noise;
     private Bitmap[] rings;
+    private Bitmap star;
+    private float starAngle;
+    private float starOpacity;
+    private float starScale = 1;
 
-    FxView(Context context, Palette palette, Settings settings, View player) {
+    /** {@code withStar}: the star floats here, in front of pages that nothing shows through. */
+    FxView(Context context, Palette palette, Settings settings, View player, boolean withStar) {
         super(context);
         this.palette = palette;
         this.settings = settings;
         this.player = player;
+        this.withStar = withStar;
         density = getResources().getDisplayMetrics().density;
         // Added light, like the desktop theme's screen blending.
         light.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
@@ -73,6 +80,16 @@ final class FxView extends View {
 
     void attach(Director director) {
         this.director = director;
+    }
+
+    boolean withStar() {
+        return withStar;
+    }
+
+    void setStar(float angle, float opacity, float scale) {
+        starAngle = angle;
+        starOpacity = opacity;
+        starScale = scale;
     }
 
     void setPlaying(boolean playing) {
@@ -112,6 +129,12 @@ final class FxView extends View {
         int size = Math.max(64, Math.round(Math.min(w, h) * .66f));
         Star.paint(this, () -> new Bitmap[] {Star.ring(size, palette.bright, accent), Star.ring(size, palette.hi, accent)},
                 painted -> rings = painted);
+        if (withStar) {
+            Star.paint(this, () -> Star.backdrop(Math.min(Star.backdropSize(w, h), 1200), palette), painted -> {
+                star = painted;
+                invalidate();
+            });
+        }
     }
 
     private void place(Shader shader, float x, float y, float rx, float ry) {
@@ -148,6 +171,12 @@ final class FxView extends View {
             canvas.drawRect(0, 0, w, h, grain);
         }
 
+        if (star != null && settings.star) {
+            // Added light at under half strength, so the text it passes over stays readable.
+            light.setShader(null);
+            light.setAlpha(byteOf(starOpacity * .45f));
+            Star.draw(canvas, star, matrix, light, w, h, settings.starSize * starScale, starAngle);
+        }
         drawStripes(canvas, now, w);
 
         track = director.track("flash");

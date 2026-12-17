@@ -5,7 +5,7 @@
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <application android:label="Harness" android:theme="@android:style/Theme.Material.NoActionBar">
+    <application android:name="com.spotify.music.SpotifyApplication" android:label="Harness" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name="com.spotify.music.SpotifyMainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

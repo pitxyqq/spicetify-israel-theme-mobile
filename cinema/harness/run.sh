@@ -33,7 +33,7 @@ heard() { grep -c 'IsraelCinema: hit level' "$log"; }
 adb shell "screenrecord --time-limit 40 --bit-rate 8000000 /sdcard/run.mp4" &
 film=$!
 sleep 1
-adb shell am start -n "$home" --es palette blue
+adb shell am start -n "$home"
 sleep 8; shot 1-home
 wait $film
 adb pull /sdcard/run.mp4 shots/run.mp4
@@ -45,10 +45,18 @@ sleep 3; shot 4-hub-controls
 adb shell input keyevent KEYCODE_BACK
 middle=$(heard)
 echo "$middle hits at the default volume"
-for palette in gold ivory; do
+# Pick gold in the Hub, as a person would: it restarts the app.
+adb shell input tap $((width - 12)) $((height * 45 / 100))
+sleep 4
+adb shell input tap $((width / 2)) $((height * 82 / 100))
+sleep 12; shot 6-picked
+for palette in gold ivory front; do
     adb shell am force-stop "$app"
+    if [ "$palette" = front ]; then choice="--es prepare blue --ez behind false"; else choice="--es prepare $palette"; fi
+    adb shell am start -n "$home" $choice
+    sleep 3
     if [ "$palette" = gold ]; then volume 15; else volume 2; fi
-    adb shell am start -n "$home" --es palette "$palette"
+    adb shell am start -n "$home"
     sleep 8; shot "5-$palette"
     sleep 12
     echo "$(heard) hits in all after $palette"
@@ -57,7 +65,7 @@ done
 alive=yes
 adb get-state || alive=
 kill $logger 2> /dev/null
-grep -E 'IsraelCinema|AndroidRuntime' "$log" | tail -60
+grep -E 'Harness|IsraelCinema|AndroidRuntime' "$log" | tail -60
 hits=$(grep -c 'IsraelCinema: hit level' "$log")
 drops=$(grep -c 'IsraelCinema: hit level.*drop' "$log")
 echo "$hits hits heard, $drops drops"
@@ -65,4 +73,11 @@ if [ -z "$alive" ]; then echo "The emulator is gone"; exit 1; fi
 if grep -A3 'FATAL EXCEPTION' "$log" | grep -q "$app"; then echo "The app crashed"; exit 1; fi
 if grep -q "ANR in $app" "$log"; then echo "The app stopped responding"; exit 1; fi
 if grep -qE 'W IsraelCinema' "$log"; then echo "Israel Cinema logged a problem"; exit 1; fi
+# Every colour hook must have worked: see-through pages, a solid icon, no scrim, then solid pages with the star in front.
+colours() { grep -q "Harness.*$1" "$log" || { echo "Wrong colours: no $1"; exit 1; }; }
+colours 'page=01040a18 default=01040a18 gray=01040a18 view=01040a18 card=400e1d3d accent=ff3d7bff surface=400e1d3d icon=ff040a18 scrim=0.0'
+colours 'page=01110c03 .* accent=ffe8b923'
+colours 'page=01100f0d .* accent=ffe6dcc4'
+colours 'page=ff040a18 .* card=ff0e1d3d .* icon=ff040a18 scrim=0.6'
+if [ "$(grep -c 'IsraelCinema: Colors: gold' "$log")" -lt 2 ]; then echo "Picking gold in the Hub did nothing"; exit 1; fi
 if [ "$hits" -lt 20 ]; then echo "Too few hits"; exit 1; fi

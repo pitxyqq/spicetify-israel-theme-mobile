@@ -25,7 +25,7 @@ mv "$out/classes.dex" "$out/bundle/extensions/israel-cinema.dex"
 echo "== Patch"
 java -cp "$KOTLIN_HOME/lib/kotlin-compiler.jar" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
     -kotlin-home "$KOTLIN_HOME" -jvm-target 11 -Xmetadata-version=2.2.0 \
-    -classpath "$MORPHE_JAR" -d "$out/patch" src/patch/IsraelCinemaPatch.kt
+    -classpath "$MORPHE_JAR" -d "$out/patch" src/patch/*.kt
 jar cf "$out/patch.jar" -C "$out/patch" .
 # Morphe Desktop loads the JVM classes, and Morphe Manager on the phone loads classes.dex.
 java -cp "$d8" com.android.tools.r8.D8 --release --min-api 26 --lib "$android" --classpath "$MORPHE_JAR" \

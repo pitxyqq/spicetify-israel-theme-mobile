@@ -1,10 +1,12 @@
 package app.israel.cinema;
 
 import android.content.Context;
+import app.israel.theme.ThemeEngine;
+import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** The colours in use: those of the theme Spicetify has applied, or Flag Blue. */
+/** The colours in use: this patch's palette, or those of the theme Spicetify has applied. */
 final class Palette {
     final int accent;
     final int bright;
@@ -26,15 +28,25 @@ final class Palette {
         this.muted = muted;
     }
 
-    /** Reads the role colours that Spicetify's Theme colors patch saves for the chosen theme. */
     static Palette load(Context context) {
-        JSONObject roles;
+        return ThemeEngine.active() ? of(new JSONObject(ThemeEngine.theme(context).roles)) : of(spicetify(context));
+    }
+
+    static Palette of(Map<String, Integer> roles) {
+        return of(new JSONObject(roles));
+    }
+
+    /** The role colours that Spicetify's Theme colors patch saves for the chosen theme. */
+    private static JSONObject spicetify(Context context) {
         try {
-            roles = new JSONObject(context.getSharedPreferences("spicetify_theme", Context.MODE_PRIVATE)
+            return new JSONObject(context.getSharedPreferences("spicetify_theme", Context.MODE_PRIVATE)
                     .getString("colors", "{}"));
         } catch (JSONException | ClassCastException unreadable) {
-            roles = new JSONObject();
+            return new JSONObject();
         }
+    }
+
+    private static Palette of(JSONObject roles) {
         return new Palette(role(roles, "button", 0xFF3D7BFF), role(roles, "button-active", 0xFFA9CEFF),
                 role(roles, "highlight", 0xFF12295A), role(roles, "main", 0xFF040A18),
                 role(roles, "main-elevated", 0xFF0E1D3D), role(roles, "text", 0xFFEDF3FF),

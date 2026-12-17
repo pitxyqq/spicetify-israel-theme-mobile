@@ -22,4 +22,6 @@ keytool -genkeypair -keystore "$out/test.jks" -storepass harness -alias test -ke
 java -jar "$MORPHE_JAR" patch -p ../dist/israel-cinema-*.mpp -e "Israel Cinema" --force \
     -t "$out/tmp" -o "$PWD/../build/harness-patched.apk" "$out/harness.apk" | tee "$out/patch.log"
 grep -q 'Israel Cinema' "$out/patch.log"
+if grep -E "keeps Spotify's colors|wasn't found" "$out/patch.log"; then exit 1; fi
+[ "$(grep -c 'Israel Cinema hook:' "$out/patch.log")" -eq 7 ]
 "$tools/dexdump" -l plain "$PWD/../build/harness-patched.apk" | grep -q 'Lapp/israel/cinema/IsraelCinema;'

@@ -18,6 +18,8 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import app.israel.theme.Theme;
+import app.israel.theme.ThemeEngine;
 import java.io.File;
 import java.util.Collections;
 import java.util.concurrent.ExecutorService;
@@ -30,7 +32,7 @@ import java.util.concurrent.Executors;
  */
 public final class IsraelCinema implements Application.ActivityLifecycleCallbacks {
     private static final String TAG = "IsraelCinema";
-    /** Where Spicetify keeps the theme's image. While it exists, Spotify's pages are see-through. */
+    /** Where Spicetify keeps the theme's image. While it exists, Spicetify makes Spotify's pages see-through. */
     private static final String THEME_IMAGE = "spicetify_background";
     private static final int PERMISSION_REQUEST = 0x1948;
     private static boolean introShown;
@@ -57,6 +59,8 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
     /** The patch calls this at the start of SpotifyMainActivity.onCreate. */
     public static void install(Activity activity) {
         try {
+            ThemeEngine.start(activity);
+            ThemeEngine.applyTo(activity);
             activity.getApplication().registerActivityLifecycleCallbacks(new IsraelCinema(activity));
         } catch (Throwable e) {
             Log.w(TAG, "Israel Cinema could not start", e);
@@ -100,7 +104,9 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
         View player = find("now_playing_bar_layout");
         Log.i(TAG, "main_content " + (main != null) + ", mini player " + (player != null));
 
-        if (main != null && new File(activity.getFilesDir(), THEME_IMAGE).exists()) {
+        boolean seeThrough = ThemeEngine.active() ? ThemeEngine.seeThrough()
+                : new File(activity.getFilesDir(), THEME_IMAGE).exists();
+        if (main != null && seeThrough) {
             stage = new Stage(main, palette, settings, true);
             main.setBackground(stage);
             edges = new Stage(content, palette, settings, false);
@@ -108,7 +114,7 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
             content.setBackground(null);
         }
 
-        view = new FxView(activity, palette, settings, player);
+        view = new FxView(activity, palette, settings, player, stage == null);
         director = new Director(settings, view, stage, edges, main, player);
         view.attach(director);
         // Above Spotify's own raised views, without a shadow of its own.
@@ -132,6 +138,11 @@ public final class IsraelCinema implements Application.ActivityLifecycleCallback
 
             @Override public void askForBass() {
                 activity.requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, PERMISSION_REQUEST);
+            }
+
+            @Override public void chooseTheme(Theme theme, boolean behind) {
+                bass.stop();
+                ThemeEngine.choose(activity, theme, behind);
             }
 
             @Override public void previewLadder() { director.previewLadder(); }

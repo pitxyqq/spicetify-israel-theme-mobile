@@ -93,15 +93,11 @@ final class Stage extends Drawable {
                 new float[] {0, 0.55f, 1}, Shader.TileMode.CLAMP);
         if (!withStar) return;
         // Until the new one is ready the old star, if any, is scaled to fit.
-        int size = Math.min(starSize(), 1200);
+        int size = Math.min(Star.backdropSize(width, height), 1200);
         Star.paint(host, () -> Star.backdrop(size, palette), painted -> {
             star = painted;
             invalidateSelf();
         });
-    }
-
-    private int starSize() {
-        return Math.round(Math.min(width, height) * 1.04f);
     }
 
     private Shader light(float x, float y, float rx, float ry, int color) {
@@ -151,13 +147,8 @@ final class Stage extends Drawable {
 
     private void drawStar(Canvas canvas) {
         if (star == null) return;
-        float scale = starSize() * settings.starSize * starScale / star.getWidth();
-        matrix.setTranslate(-star.getWidth() / 2f, -star.getHeight() / 2f);
-        matrix.postRotate(angle);
-        matrix.postScale(scale, scale);
-        matrix.postTranslate(width / 2f, height * 0.47f);
         image.setAlpha(Math.round(Math.max(0, Math.min(1, starOpacity)) * 255));
-        canvas.drawBitmap(star, matrix, image);
+        Star.draw(canvas, star, matrix, image, width, height, settings.starSize * starScale, angle);
     }
 
     /** A small, heavily blurred copy of the artwork; scaled up over the screen it reads as light. */
