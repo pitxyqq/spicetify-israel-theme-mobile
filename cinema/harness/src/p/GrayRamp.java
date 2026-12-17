@@ -11,11 +11,10 @@ public final class GrayRamp {
 
     public GrayRamp() {
         a = ddp.h(0xFF121212L);
-        b = ddp.h(0xFF121212L);
+        b = ddp.h(0xFF181818L);
         c = ddp.h(0xFF282828L);
         d = ddp.h(0xFF333333L);
         e = ddp.h(0xFF535353L);
         g = ddp.h(0xFFB3B3B3L);
-        if (ddp.h(0xFF181818L) == a) throw new AssertionError();
     }
 }

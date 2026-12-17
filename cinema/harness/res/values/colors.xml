@@ -2,7 +2,7 @@
 <!-- Spotify's names for the colours the patch sets, with stock-like values. -->
 <resources>
     <color name="gray_7">#121212</color>
-    <color name="gray_10">#121212</color>
+    <color name="gray_10">#181818</color>
     <color name="dark_base_background_base">#121212</color>
     <color name="bg_gradient_end_color">#121212</color>
     <color name="sthlm_blk">#121212</color>
