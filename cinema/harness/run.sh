@@ -52,7 +52,8 @@ for palette in gold ivory; do
     echo "$(heard) hits in all after $palette"
 done
 
-kill $logger
+adb get-state || echo "The emulator is gone"
+kill $logger 2> /dev/null
 grep -E 'IsraelCinema|AndroidRuntime' "$log" | tail -60
 hits=$(grep -c 'IsraelCinema: hit level' "$log")
 drops=$(grep -c 'IsraelCinema: hit level.*drop' "$log")
