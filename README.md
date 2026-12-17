@@ -40,17 +40,20 @@ Pasting `color.ini` by hand gives you the colours without the star. Use the Mark
 A patch for [Morphe](https://morphe.software), applied together with the Spicetify patches. It needs
 Spotify **9.2.4.2644** (ARM64), the version the Spicetify patches use, and Android 11 or later.
 
-1. In Morphe, open **Sources > Add > Remote** and paste:
+1. On your phone, open
+   [**Add to Morphe**](https://morphe.software/add-source?github=pitxyqq/spicetify-israel-theme-mobile/tree/main)
+   and confirm. To add it by hand instead, open **Sources > Add > Remote** in Morphe and paste:
 
    ```text
    https://raw.githubusercontent.com/pitxyqq/spicetify-israel-theme-mobile/main/patches-bundle.json
    ```
 
-2. Select **Spotify** and your original Spotify APK, as you did for Spicetify.
-3. Check that both **Theme colors** (Spicetify) and **Israel Cinema** are selected, then patch and install.
+2. In Morphe, turn on **Expert mode** under **Settings > Advanced**, so that you can choose patches.
+3. Select **Spotify** and your original Spotify APK, as you did for Spicetify.
+4. Check that both **Theme colors** (Spicetify) and **Israel Cinema** are selected, then patch and install.
    Use the same Morphe signing key as before, or Android will ask you to uninstall Spotify first, which
    deletes your downloads.
-4. Apply an Israel Mobile theme as in part 1. The star only turns behind a theme with a background image.
+5. Apply an Israel Mobile theme as in part 1. The star only turns behind a theme with a background image.
 
 ### The Israel Hub
 
