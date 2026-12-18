@@ -66,6 +66,14 @@ Without this patch, Spicetify for Android can only show a theme's colours and on
 ignores the rest of a theme's CSS and all JavaScript, which is where the desktop theme draws its star. For that
 there are three themes with a still star in the Spicetify Marketplace. Search for **Israel Mobile**.
 
+### With Spicetify Motion
+
+The three **Israel Mobile** themes also work with [Spicetify Motion](https://github.com/pitxyqq/spicetify-motion),
+which is Spicetify for Android with animated themes. There they show their colours and the still star. For the
+turning star and the bass effects, pick **Israel** near the top of its Marketplace: it has the same three palettes.
+
+Use Spicetify Motion or the Israel Cinema patch, not both. They change the same parts of Spotify.
+
 ## What carried over from desktop
 
 | Desktop | Here |
